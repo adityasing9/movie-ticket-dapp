@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_39-72594e89e2974bc7c7179f0cd5c481c9e8517464",
+  "solcVersion": "0.8.39",
+  "solcLongVersion": "0.8.39+commit.ce47f2c8",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.24.0"
+  },
+  "userSourceNameMap": {
+    "contracts/MovieTicketBooking.sol": "project/contracts/MovieTicketBooking.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/MovieTicketBooking.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.20;\r\n\r\ncontract MovieTicketBooking {\r\n    struct Show {\r\n        string movieName;\r\n        address organizer;\r\n        uint256 ticketPrice;\r\n        uint256 totalSeats;\r\n        uint256 fundsCollected;\r\n        mapping(uint256 => address) seatOwner;\r\n        bool exists;\r\n    }\r\n\r\n    uint256 public nextShowId;\r\n    mapping(uint256 => Show) private shows;\r\n\r\n    event ShowCreated(uint256 indexed showId, string movieName, address indexed organizer, uint256 ticketPrice, uint256 totalSeats);\r\n    event TicketBooked(uint256 indexed showId, uint256 indexed seatNumber, address indexed buyer);\r\n    event TicketCancelled(uint256 indexed showId, uint256 indexed seatNumber, address indexed owner);\r\n    event FundsWithdrawn(uint256 indexed showId, address indexed organizer, uint256 amount);\r\n    event ShowRemoved(uint256 indexed showId, address indexed organizer);\r\n\r\n    function createShow(\r\n        string calldata _movieName,\r\n        uint256 _ticketPrice,\r\n        uint256 _totalSeats\r\n    ) external returns (uint256 showId) {\r\n        require(bytes(_movieName).length > 0, \"Movie name required\");\r\n        require(_totalSeats > 0 && _totalSeats <= 100, \"Seats must be 1-100\");\r\n\r\n        showId = nextShowId++;\r\n        Show storage s = shows[showId];\r\n        s.movieName = _movieName;\r\n        s.organizer = msg.sender;\r\n        s.ticketPrice = _ticketPrice;\r\n        s.totalSeats = _totalSeats;\r\n        s.exists = true;\r\n\r\n        emit ShowCreated(showId, _movieName, msg.sender, _ticketPrice, _totalSeats);\r\n    }\r\n\r\n    function bookSeat(uint256 _showId, uint256 _seatNumber) external payable {\r\n        Show storage s = shows[_showId];\r\n        require(s.exists, \"Show does not exist\");\r\n        require(_seatNumber < s.totalSeats, \"Invalid seat\");\r\n        require(s.seatOwner[_seatNumber] == address(0), \"Seat already booked\");\r\n        require(msg.value == s.ticketPrice, \"Send exact ticket price\");\r\n\r\n        s.seatOwner[_seatNumber] = msg.sender;\r\n        s.fundsCollected += msg.value;\r\n\r\n        emit TicketBooked(_showId, _seatNumber, msg.sender);\r\n    }\r\n\r\n    function cancelTicket(uint256 _showId, uint256 _seatNumber) external {\r\n        Show storage s = shows[_showId];\r\n        require(s.exists, \"Show does not exist\");\r\n        require(s.seatOwner[_seatNumber] == msg.sender, \"Not your ticket\");\r\n        require(s.fundsCollected >= s.ticketPrice, \"Insufficient escrow\");\r\n\r\n        s.seatOwner[_seatNumber] = address(0);\r\n        s.fundsCollected -= s.ticketPrice;\r\n\r\n        (bool success, ) = payable(msg.sender).call{value: s.ticketPrice}(\"\");\r\n        require(success, \"Refund failed\");\r\n\r\n        emit TicketCancelled(_showId, _seatNumber, msg.sender);\r\n    }\r\n\r\n    function withdrawFunds(uint256 _showId) external {\r\n        Show storage s = shows[_showId];\r\n        require(s.exists, \"Show does not exist\");\r\n        require(msg.sender == s.organizer, \"Only organizer\");\r\n\r\n        uint256 amount = s.fundsCollected;\r\n        require(amount > 0, \"No funds\");\r\n        s.fundsCollected = 0;\r\n\r\n        (bool success, ) = payable(msg.sender).call{value: amount}(\"\");\r\n        require(success, \"Withdraw failed\");\r\n\r\n        emit FundsWithdrawn(_showId, msg.sender, amount);\r\n    }\r\n\r\n    function removeShow(uint256 _showId) external {\r\n        Show storage s = shows[_showId];\r\n        require(s.exists, \"Show does not exist\");\r\n        require(msg.sender == s.organizer, \"Only organizer\");\r\n        require(s.fundsCollected == 0, \"Withdraw or refund active bookings first\");\r\n\r\n        s.exists = false;\r\n        emit ShowRemoved(_showId, msg.sender);\r\n    }\r\n\r\n    function showExists(uint256 _showId) external view returns (bool) {\r\n        return shows[_showId].exists;\r\n    }\r\n\r\n    function getShowDetails(uint256 _showId)\r\n        external\r\n        view\r\n        returns (string memory movieName, address organizer, uint256 ticketPrice, uint256 totalSeats)\r\n    {\r\n        Show storage s = shows[_showId];\r\n        require(s.exists, \"Show does not exist\");\r\n        return (s.movieName, s.organizer, s.ticketPrice, s.totalSeats);\r\n    }\r\n\r\n    function getSeatStatus(uint256 _showId, uint256 _seatNumber)\r\n        external\r\n        view\r\n        returns (bool isBooked, address owner)\r\n    {\r\n        Show storage s = shows[_showId];\r\n        require(s.exists, \"Show does not exist\");\r\n        require(_seatNumber < s.totalSeats, \"Invalid seat\");\r\n\r\n        owner = s.seatOwner[_seatNumber];\r\n        isBooked = (owner != address(0));\r\n    }\r\n}\r\n"
+      }
+    }
+  }
+}

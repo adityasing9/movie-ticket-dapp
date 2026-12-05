@@ -15,6 +15,7 @@ import {
   LOCALHOST_RPC_URL,
   SANDBOX_ACCOUNTS,
   SEPOLIA_CHAIN_ID,
+  SEPOLIA_RPC_URL,
 } from '../blockchain/constants';
 import {
   addressesEqual,
@@ -160,15 +161,22 @@ export function WalletNetworkView({
           </div>
 
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/[0.06] pt-5">
-            <button
-              type="button"
-              disabled={isConnecting}
-              onClick={onConnectMetaMask}
-              className="inline-flex items-center gap-2 rounded-lg bg-[#E0A13A] px-4 py-2.5 text-sm font-semibold text-[#0B0C0F] hover:bg-[#EBB65C] disabled:opacity-60 transition-colors whitespace-nowrap"
-            >
-              <Wallet className="h-4 w-4" />
-              {isConnecting ? 'Connecting…' : 'Connect MetaMask'}
-            </button>
+            {mode === 'metamask' && connectedAddress ? (
+              <span className="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-300 whitespace-nowrap">
+                <Check className="h-4 w-4" />
+                MetaMask Connected
+              </span>
+            ) : (
+              <button
+                type="button"
+                disabled={isConnecting}
+                onClick={onConnectMetaMask}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#E0A13A] px-4 py-2.5 text-sm font-semibold text-[#0B0C0F] hover:bg-[#EBB65C] disabled:opacity-60 transition-colors whitespace-nowrap"
+              >
+                <Wallet className="h-4 w-4" />
+                {isConnecting ? 'Connecting…' : 'Connect MetaMask'}
+              </button>
+            )}
 
             {mode === 'metamask' && connectedAddress && (
               <button
@@ -231,7 +239,9 @@ export function WalletNetworkView({
               <div className="flex items-center justify-between py-2.5">
                 <dt className="text-[#9B9EA8]">Expected Network</dt>
                 <dd className="font-mono text-xs tabular-nums text-[#F2F0EC]">
-                  Localhost · 31337
+                  {mode === 'metamask'
+                    ? `Sepolia · ${SEPOLIA_CHAIN_ID}`
+                    : `Localhost · ${LOCALHOST_CHAIN_ID}`}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2.5">
@@ -246,8 +256,8 @@ export function WalletNetworkView({
               </div>
               <div className="flex items-center justify-between py-2.5">
                 <dt className="text-[#9B9EA8]">RPC Endpoint</dt>
-                <dd className="font-mono text-xs text-[#D8D6D0]">
-                  {LOCALHOST_RPC_URL}
+                <dd className="font-mono text-xs text-[#D8D6D0] truncate max-w-[60%]">
+                  {mode === 'metamask' ? SEPOLIA_RPC_URL : LOCALHOST_RPC_URL}
                 </dd>
               </div>
               <div className="flex items-center justify-between py-2.5">

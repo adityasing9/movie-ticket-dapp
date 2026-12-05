@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { shortenAddress } from '../blockchain/contractEngine';
 
 export type ActiveTab = 'shows' | 'tickets' | 'organizer' | 'wallet';
+export type ThemeMode = 'light' | 'dark';
 
 interface TopBarProps {
   activeTab: ActiveTab;
@@ -11,6 +12,8 @@ interface TopBarProps {
   onPrimaryWalletAction: () => void;
   ticketCount: number;
   isWrongNetwork: boolean;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
 }
 
 const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
@@ -27,6 +30,8 @@ export function TopBar({
   onPrimaryWalletAction,
   ticketCount,
   isWrongNetwork,
+  theme,
+  onToggleTheme,
 }: TopBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -88,8 +93,26 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Single Primary Action + mobile menu disclosure */}
+        {/* Zone 3: Theme Toggle + Single Primary Action + mobile menu disclosure */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleTheme}
+            aria-label={
+              theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+            }
+            title={
+              theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
+            }
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-[#1A1D24] text-[#F2F0EC] hover:border-[#E0A13A]/60 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E0A13A]"
+          >
+            {theme === 'dark' ? (
+              <Sun className="h-4 w-4 text-[#E2A43B]" />
+            ) : (
+              <Moon className="h-4 w-4 text-[#14161B]" />
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onPrimaryWalletAction}

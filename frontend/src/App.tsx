@@ -36,7 +36,7 @@ import {
   readShowsFromMetaMask,
   switchMetaMaskToLocalhost,
 } from './blockchain/web3Client';
-import { TopBar, type ActiveTab } from './components/TopBar';
+import { TopBar, type ActiveTab, type ThemeMode } from './components/TopBar';
 import { ShowDiscoveryView } from './components/ShowDiscoveryView';
 import { MyTicketsView } from './components/MyTicketsView';
 import { OrganizerDashboardView } from './components/OrganizerDashboardView';
@@ -48,6 +48,21 @@ import { CreateShowModal } from './components/CreateShowModal';
 
 const STORAGE_KEY = 'marquee_hardhat_31337_state_v1';
 const ACCOUNT_KEY = 'marquee_sandbox_account_v1';
+const THEME_KEY = 'marquee_theme_v1';
+
+function getSystemTheme(): ThemeMode {
+  if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light';
+}
+
+function loadInitialTheme(): ThemeMode {
+  if (typeof window === 'undefined') return 'dark';
+  const saved = window.localStorage.getItem(THEME_KEY);
+  if (saved === 'light' || saved === 'dark') return saved;
+  return getSystemTheme();
+}
 
 interface BannerMessage {
   kind: 'success' | 'error';
@@ -84,6 +99,39 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 export default function App() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('shows');
   const [mode, setMode] = useState<ProviderMode>('sandbox');
+  const [theme, setTheme] = useState<ThemeMode>(loadInitialTheme);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('light', 'dark');
+    root.classList.add(theme);
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+      if (!window.localStorage.getItem(THEME_KEY)) {
+        setTheme(e.matches ? 'dark' : 'light');
+      }
+    };
+    mq.addEventListener('change', handleSystemThemeChange);
+    return () => mq.removeEventListener('change', handleSystemThemeChange);
+  }, []);
+
+  const handleToggleTheme = () => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      try {
+        window.localStorage.setItem(THEME_KEY, next);
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  };
 
   // Local deterministic Hardhat #31337 chain state (persisted to localStorage)
   const [chainState, setChainState] = useState<LocalChainState>(
@@ -564,6 +612,8 @@ export default function App() {
         }}
         ticketCount={userTickets.length}
         isWrongNetwork={isWrongNetwork}
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
       />
 
       {/* Wrong-network guard alert */}

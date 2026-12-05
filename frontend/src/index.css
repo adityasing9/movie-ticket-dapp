@@ -24,6 +24,21 @@
     color-scheme: dark;
   }
 
+  html.light {
+    --color-canvas: #f7f6f2;
+    --color-surface: #ffffff;
+    --color-surface-raised: #f0eee8;
+    --color-surface-seat: #e4e1d8;
+    --color-ink: #14161b;
+    --color-ink-muted: #525866;
+    --color-ink-subtle: #6b7280;
+    --color-brass: #b7791f;
+    --color-brass-hover: #975a16;
+    background-color: #f7f6f2;
+    color: #14161b;
+    color-scheme: light;
+  }
+
   h1,
   h2,
   h3,
@@ -41,6 +56,14 @@
     );
     background-repeat: no-repeat;
   }
+
+  html.light body {
+    background-image: radial-gradient(
+      ellipse 80% 42% at 50% -10%,
+      rgba(183, 121, 31, 0.08),
+      transparent 70%
+    );
+  }
 }
 
 .seat-taken-pattern {
@@ -53,9 +76,23 @@
   );
 }
 
+html.light .seat-taken-pattern {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(220, 38, 38, 0.14),
+    rgba(220, 38, 38, 0.14) 4px,
+    rgba(254, 226, 226, 0.9) 4px,
+    rgba(254, 226, 226, 0.9) 8px
+  );
+}
+
 .seat-silhouette {
   border-radius: 8px 8px 4px 4px;
   box-shadow: inset 0 -3px 0 0 rgba(0, 0, 0, 0.34);
+}
+
+html.light .seat-silhouette {
+  box-shadow: inset 0 -3px 0 0 rgba(20, 22, 27, 0.14);
 }
 
 .seat-silhouette-selected {
@@ -75,6 +112,74 @@
     rgba(226, 164, 59, 0.03) 45%,
     transparent 78%
   );
+}
+
+html.light .screen-beam {
+  background: radial-gradient(
+    ellipse 62% 100% at 50% 0%,
+    rgba(20, 22, 27, 0.08) 0%,
+    rgba(183, 121, 31, 0.05) 45%,
+    transparent 78%
+  );
+}
+
+/* Light theme surface, typography & border overrides */
+html.light header {
+  background-color: rgba(247, 246, 242, 0.92) !important;
+  border-color: rgba(20, 22, 27, 0.1) !important;
+}
+
+html.light footer {
+  border-color: rgba(20, 22, 27, 0.1) !important;
+}
+
+html.light [class*="bg-[#090A0D]"],
+html.light [class*="bg-[#0B0C0F]"] {
+  background-color: #f7f6f2 !important;
+}
+
+html.light [class*="bg-[#121419]"],
+html.light [class*="bg-[#13151A]"] {
+  background-color: #ffffff !important;
+}
+
+html.light [class*="bg-[#171A21]"],
+html.light [class*="bg-[#191C23]"],
+html.light [class*="bg-[#1A1D24]"] {
+  background-color: #f0eee8 !important;
+}
+
+html.light [class*="bg-[#232731]"] {
+  background-color: #e4e1d8 !important;
+}
+
+html.light [class*="text-[#F4F1EA]"],
+html.light [class*="text-[#F2F0EC]"],
+html.light [class*="text-[#E3E1DC]"],
+html.light [class*="text-[#D8D6D0]"] {
+  color: #14161b !important;
+}
+
+html.light [class*="text-[#9A9DA8]"],
+html.light [class*="text-[#9B9EA8]"] {
+  color: #525866 !important;
+}
+
+html.light [class*="text-[#696E7A]"] {
+  color: #6b7280 !important;
+}
+
+html.light [class*="border-white/"] {
+  border-color: rgba(20, 22, 27, 0.12) !important;
+}
+
+html.light [class*="divide-white/"] > :not(:last-child) {
+  border-color: rgba(20, 22, 27, 0.08) !important;
+}
+
+html.light .bg-\[\#E2A43B\],
+html.light .bg-\[\#E0A13A\] {
+  color: #090a0d !important;
 }
 
 /* Subtle horizontal scrollbar hiding for mobile snap carousels */

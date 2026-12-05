@@ -1,7 +1,10 @@
 # Movie Ticket Booking DApp — Blockchain Technology (BAI505A) Case Study
 
-🔗 **Live Production App:** [https://movie-ticket-dapp.vercel.app](https://movie-ticket-dapp.vercel.app)  
-📜 **Deployed Sepolia Contract:** [`0x6BC2A90ae28F4E217477f00Ff1a7dfA23e0f6233`](https://sepolia.etherscan.io/address/0x6BC2A90ae28F4E217477f00Ff1a7dfA23e0f6233) (Chain ID: `11155111`)
+## Quick Links
+
+- **Live DApp (Vercel):** https://movie-ticket-dapp.vercel.app
+- **Verified Sepolia Contract:** [`0x6BC2A90ae28F4E217477f00Ff1a7dfA23e0f6233`](https://sepolia.etherscan.io/address/0x6BC2A90ae28F4E217477f00Ff1a7dfA23e0f6233#code)
+- **Network:** Ethereum Sepolia Testnet (Chain ID: `11155111`)
 
 ---
 
@@ -59,6 +62,28 @@ flowchart LR
 | **Web3 Client** | `ethers` v6 (`BrowserProvider`, `Contract`) |
 | **Testing** | Hardhat `node:test` + Viem assertions, Node test runner (`contractEngine.test.ts`) |
 | **Deployment** | Ethereum Sepolia Testnet & Vercel |
+
+---
+
+## How to Test
+
+### 1. Test Live in Browser (No Setup Required)
+1. Open **https://movie-ticket-dapp.vercel.app**.
+2. **Without MetaMask (Local Sandbox):** Use the built-in **Local Demo** mode with 4 pre-funded accounts (switchable under the **Wallet** tab) to test `createShow`, `bookSeat`, double-booking protection, `cancelTicket` refunds, and `withdrawFunds`.
+3. **With MetaMask (Sepolia Live):** Switch MetaMask to **Ethereum Sepolia**, click **Connect MetaMask** in the **Wallet** tab, and execute live transactions against the verified Sepolia contract. Every confirmed transaction surfaces a direct Sepolia Etherscan link.
+
+### 2. Inspect Directly on Sepolia Etherscan
+Open the [verified contract on Sepolia Etherscan](https://sepolia.etherscan.io/address/0x6BC2A90ae28F4E217477f00Ff1a7dfA23e0f6233#code) to inspect the verified Solidity source code, decoded transactions, indexed event logs (`ShowCreated`, `TicketBooked`, `TicketCancelled`, `FundsWithdrawn`), and Read/Write Contract methods.
+
+### 3. Run Automated Tests Locally (16/16 Passing)
+```bash
+# Install root dependencies and run Hardhat 3 + Viem contract tests (8 tests)
+npm install
+npx hardhat test
+
+# Run frontend engine & ABI-parity tests (8 tests)
+node --experimental-strip-types frontend/src/blockchain/contractEngine.test.ts
+```
 
 ---
 

@@ -1,9 +1,5 @@
 # Movie Ticket Booking DApp — Blockchain Technology (BAI505A) Case Study
 
-**Team 7** — Department of Artificial Intelligence & Machine Learning, **BMS Institute of Technology and Management (BMSIT&M)**  
-- **Aaditya Singh** (`1TD24AI002`)  
-- **Raj Patel** (`1TD24AI142`)
-
 🔗 **Live Production App:** [https://movie-ticket-dapp.vercel.app](https://movie-ticket-dapp.vercel.app)  
 📜 **Deployed Sepolia Contract:** [`0x6BC2A90ae28F4E217477f00Ff1a7dfA23e0f6233`](https://sepolia.etherscan.io/address/0x6BC2A90ae28F4E217477f00Ff1a7dfA23e0f6233) (Chain ID: `11155111`)
 

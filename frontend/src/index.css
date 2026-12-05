@@ -145,8 +145,21 @@ html.light [class*="bg-[#13151A]"] {
 
 html.light [class*="bg-[#171A21]"],
 html.light [class*="bg-[#191C23]"],
-html.light [class*="bg-[#1A1D24]"] {
+html.light [class*="bg-[#1A1D24]"],
+html.light [class*="bg-[#15181F]"] {
   background-color: #f0eee8 !important;
+}
+
+html.light [class*="from-[#121419]"] {
+  --tw-gradient-from: rgba(255, 255, 255, 0.92) var(--tw-gradient-from-position) !important;
+}
+
+html.light [class*="via-[#121419]"] {
+  --tw-gradient-via: rgba(255, 255, 255, 0.85) var(--tw-gradient-via-position) !important;
+}
+
+html.light [class*="to-[#121419]"] {
+  --tw-gradient-to: rgba(255, 255, 255, 0.96) var(--tw-gradient-to-position) !important;
 }
 
 html.light [class*="bg-[#232731]"] {
@@ -156,17 +169,34 @@ html.light [class*="bg-[#232731]"] {
 html.light [class*="text-[#F4F1EA]"],
 html.light [class*="text-[#F2F0EC]"],
 html.light [class*="text-[#E3E1DC]"],
-html.light [class*="text-[#D8D6D0]"] {
+html.light [class*="text-[#D8D6D0]"],
+html.light [class*="text-[#B2B5C0]"] {
   color: #14161b !important;
 }
 
 html.light [class*="text-[#9A9DA8]"],
-html.light [class*="text-[#9B9EA8]"] {
-  color: #525866 !important;
+html.light [class*="text-[#9B9EA8]"],
+html.light [class*="text-[#808491]"] {
+  color: #4b5563 !important;
 }
 
 html.light [class*="text-[#696E7A]"] {
   color: #6b7280 !important;
+}
+
+html.light [class*="text-[#E2A43B]"],
+html.light [class*="text-[#E0A13A]"] {
+  color: #9a630e !important;
+}
+
+html.light [class*="bg-emerald-950"] {
+  background-color: #ecfdf5 !important;
+}
+
+html.light [class*="text-emerald-200"],
+html.light [class*="text-emerald-300"],
+html.light [class*="text-emerald-400"] {
+  color: #065f46 !important;
 }
 
 html.light [class*="border-white/"] {

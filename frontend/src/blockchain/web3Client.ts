@@ -217,3 +217,17 @@ export async function callRemoveShowMetaMask(
   const receipt = await tx.wait();
   return receipt?.hash ?? tx.hash;
 }
+
+export async function signOrganizerVerification(
+  organizerLabel: string
+): Promise<{ address: string; signature: string }> {
+  if (!hasInjectedWallet() || !window.ethereum) {
+    throw new Error('MetaMask is not installed.');
+  }
+  const provider = new BrowserProvider(window.ethereum);
+  const signer = await provider.getSigner();
+  const address = await signer.getAddress();
+  const message = `Marquee Organizer Verification\nAddress: ${address}\nCinema / Organizer: ${organizerLabel}`;
+  const signature = await signer.signMessage(message);
+  return { address, signature };
+}

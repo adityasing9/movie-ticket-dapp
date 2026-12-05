@@ -21,6 +21,7 @@ interface OrganizerDashboardViewProps {
   connectedAddress: string | null;
   onWithdrawFunds: (showId: number) => Promise<void>;
   onRemoveShow: (showId: number) => Promise<void>;
+  onVerifyOrganizer: (label: string) => Promise<void>;
   onOpenCreateShow: () => void;
   onInspectShow: (showId: number) => void;
   onOpenWalletTab: () => void;
@@ -33,6 +34,7 @@ export function OrganizerDashboardView({
   connectedAddress,
   onWithdrawFunds,
   onRemoveShow,
+  onVerifyOrganizer,
   onOpenCreateShow,
   onInspectShow,
   onOpenWalletTab,
@@ -41,6 +43,8 @@ export function OrganizerDashboardView({
 }: OrganizerDashboardViewProps) {
   const [scope, setScope] = useState<'mine' | 'all'>('mine');
   const [searchQuery, setSearchQuery] = useState('');
+  const [organizerLabel, setOrganizerLabel] = useState('');
+  const connectedIsVerified = isVerifiedOrganizer(connectedAddress);
 
   const myShows = connectedAddress
     ? shows.filter((s) => addressesEqual(s.organizer, connectedAddress))
@@ -120,6 +124,44 @@ export function OrganizerDashboardView({
           </dd>
         </div>
       </dl>
+
+      {/* Self-Service Organizer Verification Banner */}
+      {connectedAddress && !connectedIsVerified && (
+        <div className="flex flex-col gap-3 rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-[#F4F1EA]">
+              Verify your organizer wallet
+            </p>
+            <p className="text-xs text-[#9A9DA8]">
+              Sign a cryptographic wallet message to mark{' '}
+              <span className="font-mono">{shortenAddress(connectedAddress)}</span>{' '}
+              as a Verified Organizer on your shows.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="text"
+              value={organizerLabel}
+              onChange={(e) => setOrganizerLabel(e.target.value)}
+              placeholder="Cinema / Organizer name"
+              className="h-9 rounded-lg border border-white/15 bg-[#121419] px-3 text-xs text-[#F4F1EA] placeholder:text-[#696E7A] focus:border-[#E2A43B] focus:outline-none"
+            />
+            <button
+              type="button"
+              disabled={pendingAction !== null || isWrongNetwork}
+              onClick={() =>
+                onVerifyOrganizer(organizerLabel.trim() || 'Verified Organizer')
+              }
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#E2A43B] px-3.5 text-xs font-semibold text-[#090A0D] hover:bg-[#EDB75C] disabled:opacity-50 transition-colors whitespace-nowrap"
+            >
+              <BadgeCheck className="h-3.5 w-3.5" />
+              {pendingAction === 'verify-organizer'
+                ? 'Signing…'
+                : 'Verify Wallet'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Scope Toggle + Live Client-Side Search Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

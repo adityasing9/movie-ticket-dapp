@@ -3,7 +3,9 @@ import { AlertTriangle, CheckCircle2, X } from 'lucide-react';
 import {
   DEPLOYED_CONTRACT_ADDRESS,
   LOCALHOST_CHAIN_ID,
+  registerVerifiedOrganizer,
   SANDBOX_ACCOUNTS,
+  saveCustomMovieMeta,
   SEPOLIA_CHAIN_ID,
   type ShowVisualMeta,
 } from './blockchain/constants';
@@ -34,6 +36,7 @@ import {
   callWithdrawFundsMetaMask,
   connectMetaMaskWallet,
   readShowsFromMetaMask,
+  signOrganizerVerification,
   switchMetaMaskToLocalhost,
 } from './blockchain/web3Client';
 import { TopBar, type ActiveTab, type ThemeMode } from './components/TopBar';
@@ -372,6 +375,9 @@ export default function App() {
     }
     setPendingAction('create-show');
     setBanner(null);
+    if (meta) {
+      saveCustomMovieMeta(movieName, meta);
+    }
     try {
       if (mode === 'metamask') {
         const txHash = await callCreateShowMetaMask(
@@ -597,6 +603,34 @@ export default function App() {
     }
   };
 
+  const handleVerifyOrganizer = async (label: string) => {
+    if (!connectedAddress) return;
+    setPendingAction('verify-organizer');
+    setBanner(null);
+    try {
+      if (mode === 'metamask') {
+        const { address, signature } = await signOrganizerVerification(label);
+        registerVerifiedOrganizer(address, label);
+        setBanner({
+          kind: 'success',
+          text: `Verified organizer wallet ${shortenAddress(address)} ("${label}").`,
+          detail: `Sig ${shortenAddress(signature, 6)}`,
+        });
+      } else {
+        await delay(140);
+        registerVerifiedOrganizer(connectedAddress, label);
+        setBanner({
+          kind: 'success',
+          text: `Verified organizer wallet ${shortenAddress(connectedAddress)} ("${label}").`,
+        });
+      }
+    } catch (err) {
+      setBanner({ kind: 'error', text: extractRevertReason(err) });
+    } finally {
+      setPendingAction(null);
+    }
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-[#F4F1EA]">
       <TopBar
@@ -751,6 +785,7 @@ export default function App() {
             connectedAddress={connectedAddress}
             onWithdrawFunds={handleWithdrawFunds}
             onRemoveShow={handleRemoveShow}
+            onVerifyOrganizer={handleVerifyOrganizer}
             onOpenCreateShow={() => setCreateModalOpen(true)}
             onInspectShow={(showId) => {
               setActiveShowId(showId);

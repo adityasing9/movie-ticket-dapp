@@ -15,9 +15,94 @@ export const VERIFIED_ORGANIZERS: Record<string, string> = {
   '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266': 'Primary Sandbox Organizer',
 };
 
+const VERIFIED_STORAGE_KEY = 'marquee_verified_organizers_v1';
+const CUSTOM_META_STORAGE_KEY = 'marquee_show_meta_v1';
+
+export const PRESET_POSTERS: { label: string; url: string }[] = [
+  {
+    label: 'Solaris',
+    url: '/src/assets/images/poster_solaris_drift_1796399945230.jpg',
+  },
+  {
+    label: 'Kyoto',
+    url: '/src/assets/images/poster_midnight_kyoto_1796399945744.jpg',
+  },
+  {
+    label: 'Amber',
+    url: '/src/assets/images/poster_amber_glass_1796399945938.jpg',
+  },
+  {
+    label: 'Meridian',
+    url: '/src/assets/images/poster_northern_meridian_1796399946667.jpg',
+  },
+];
+
+export function loadVerifiedOrganizers(): Record<string, string> {
+  const merged = { ...VERIFIED_ORGANIZERS };
+  if (typeof window === 'undefined') return merged;
+  try {
+    const raw = window.localStorage.getItem(VERIFIED_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<string, string>;
+      for (const [addr, label] of Object.entries(parsed)) {
+        merged[addr.toLowerCase()] = label;
+      }
+    }
+  } catch {
+    // Ignore invalid storage
+  }
+  return merged;
+}
+
+export function registerVerifiedOrganizer(
+  address: string,
+  label = 'Verified Organizer'
+): void {
+  if (typeof window === 'undefined' || !address) return;
+  try {
+    const raw = window.localStorage.getItem(VERIFIED_STORAGE_KEY);
+    const current = raw ? (JSON.parse(raw) as Record<string, string>) : {};
+    current[address.toLowerCase()] = label.trim() || 'Verified Organizer';
+    window.localStorage.setItem(VERIFIED_STORAGE_KEY, JSON.stringify(current));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function isVerifiedOrganizer(address: string | null | undefined): boolean {
   if (!address) return false;
-  return Boolean(VERIFIED_ORGANIZERS[address.toLowerCase()]);
+  return Boolean(loadVerifiedOrganizers()[address.toLowerCase()]);
+}
+
+export function saveCustomMovieMeta(
+  movieName: string,
+  meta: Partial<ShowVisualMeta>
+): void {
+  if (typeof window === 'undefined' || !movieName.trim()) return;
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_META_STORAGE_KEY);
+    const current = raw
+      ? (JSON.parse(raw) as Record<string, Partial<ShowVisualMeta>>)
+      : {};
+    current[movieName.trim().toLowerCase()] = meta;
+    window.localStorage.setItem(CUSTOM_META_STORAGE_KEY, JSON.stringify(current));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadCustomMovieMeta(
+  movieName: string
+): Partial<ShowVisualMeta> | undefined {
+  if (typeof window === 'undefined' || !movieName.trim()) return undefined;
+  try {
+    const raw = window.localStorage.getItem(CUSTOM_META_STORAGE_KEY);
+    if (!raw) return undefined;
+    const parsed = JSON.parse(raw) as Record<string, Partial<ShowVisualMeta>>;
+    return parsed[movieName.trim().toLowerCase()];
+  } catch {
+    return undefined;
+  }
 }
 
 export interface SandboxAccount {
@@ -118,17 +203,34 @@ export function resolveMovieMeta(
 ): ShowVisualMeta {
   const key = movieName.trim().toLowerCase();
   const base = DEFAULT_MOVIE_META[key];
+  const stored = loadCustomMovieMeta(movieName);
   return {
-    director: customMeta?.director || base?.director || 'Independent Screening',
-    genre: customMeta?.genre || base?.genre || 'Feature Film',
-    runtime: customMeta?.runtime || base?.runtime || '115 min',
-    auditorium: customMeta?.auditorium || base?.auditorium || 'Main Hall',
-    showtime: customMeta?.showtime || base?.showtime || 'Scheduled Screening',
-    format: customMeta?.format || base?.format || '4K Digital',
+    director:
+      customMeta?.director ||
+      stored?.director ||
+      base?.director ||
+      'Independent Screening',
+    genre:
+      customMeta?.genre || stored?.genre || base?.genre || 'Feature Film',
+    runtime:
+      customMeta?.runtime || stored?.runtime || base?.runtime || '115 min',
+    auditorium:
+      customMeta?.auditorium ||
+      stored?.auditorium ||
+      base?.auditorium ||
+      'Main Hall',
+    showtime:
+      customMeta?.showtime ||
+      stored?.showtime ||
+      base?.showtime ||
+      'Scheduled Screening',
+    format:
+      customMeta?.format || stored?.format || base?.format || '4K Digital',
     synopsis:
       customMeta?.synopsis ||
+      stored?.synopsis ||
       base?.synopsis ||
       'On-chain ticketed screening backed by deterministic smart-contract escrow with instant self-service cancellation refunds.',
-    posterUrl: customMeta?.posterUrl ?? base?.posterUrl,
+    posterUrl: customMeta?.posterUrl ?? stored?.posterUrl ?? base?.posterUrl,
   };
 }

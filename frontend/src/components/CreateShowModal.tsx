@@ -1,5 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { ImagePlus, Loader2, X } from 'lucide-react';
 import { parseEther } from 'ethers';
 import {
   formatEth,
@@ -7,7 +7,7 @@ import {
   validateCreateShowInput,
   type CreateShowValidationErrors,
 } from '../blockchain/contractEngine';
-import type { ShowVisualMeta } from '../blockchain/constants';
+import { PRESET_POSTERS, type ShowVisualMeta } from '../blockchain/constants';
 
 interface CreateShowModalProps {
   open: boolean;
@@ -39,6 +39,7 @@ export function CreateShowModal({
   const [genre, setGenre] = useState('');
   const [showtime, setShowtime] = useState('');
   const [auditorium, setAuditorium] = useState('');
+  const [posterUrl, setPosterUrl] = useState(PRESET_POSTERS[0].url);
   const [errors, setErrors] = useState<CreateShowValidationErrors>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -93,7 +94,7 @@ export function CreateShowModal({
       return;
     }
     if (isWrongNetwork) {
-      setSubmitError('Switch to Hardhat Localhost (chainId 31337) first.');
+      setSubmitError('Please switch to the expected network first.');
       return;
     }
 
@@ -104,6 +105,7 @@ export function CreateShowModal({
       if (genre.trim()) customMeta.genre = genre.trim();
       if (showtime.trim()) customMeta.showtime = showtime.trim();
       if (auditorium.trim()) customMeta.auditorium = auditorium.trim();
+      if (posterUrl.trim()) customMeta.posterUrl = posterUrl.trim();
 
       await onSubmit({
         movieName: movieName.trim(),
@@ -118,6 +120,7 @@ export function CreateShowModal({
       setGenre('');
       setShowtime('');
       setAuditorium('');
+      setPosterUrl(PRESET_POSTERS[0].url);
       setErrors({});
       onClose();
     } catch (err) {
@@ -306,6 +309,71 @@ export function CreateShowModal({
                 {preset}
               </button>
             ))}
+          </div>
+
+          {/* Poster Photo Picker & Upload */}
+          <div className="border-t border-white/[0.06] pt-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-[#9B9EA8]">
+                Movie Poster Photo
+              </p>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-white/10 bg-[#1A1D24] px-2.5 py-1 text-xs font-medium text-[#F2F0EC] hover:border-[#E0A13A]/60 transition-colors">
+                <ImagePlus className="h-3.5 w-3.5 text-[#E0A13A]" />
+                <span>Upload Image</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      if (typeof reader.result === 'string') {
+                        setPosterUrl(reader.result);
+                      }
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                />
+              </label>
+            </div>
+
+            <div className="flex items-center gap-3">
+              {posterUrl && (
+                <img
+                  src={posterUrl}
+                  alt="Selected poster preview"
+                  className="h-16 w-12 shrink-0 rounded-md object-cover ring-1 ring-white/15"
+                />
+              )}
+              <div className="min-w-0 flex-1 space-y-2">
+                <input
+                  id="create-poster-url"
+                  type="text"
+                  value={posterUrl}
+                  onChange={(e) => setPosterUrl(e.target.value)}
+                  placeholder="Paste image URL or upload above"
+                  className="w-full rounded-lg border border-white/10 bg-[#0B0C0F] px-3 py-2 text-xs text-[#F2F0EC] placeholder:text-[#696D78] focus:border-[#E0A13A] focus:outline-none"
+                />
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {PRESET_POSTERS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => setPosterUrl(preset.url)}
+                      className={`rounded px-2 py-0.5 text-[11px] font-medium transition-colors ${
+                        posterUrl === preset.url
+                          ? 'bg-[#E0A13A]/20 text-[#E0A13A] border border-[#E0A13A]/50'
+                          : 'bg-[#1A1D24] text-[#9B9EA8] border border-white/[0.06] hover:text-[#F2F0EC]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Optional editorial display metadata */}

@@ -14,6 +14,7 @@ interface TopBarProps {
   isWrongNetwork: boolean;
   theme: ThemeMode;
   onToggleTheme: () => void;
+  mode?: 'sandbox' | 'metamask';
 }
 
 const NAV_ITEMS: { id: ActiveTab; label: string }[] = [
@@ -32,6 +33,7 @@ export function TopBar({
   isWrongNetwork,
   theme,
   onToggleTheme,
+  mode = 'sandbox',
 }: TopBarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -93,8 +95,23 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: Theme Toggle + Single Primary Action + mobile menu disclosure */}
+        {/* Zone 3: Mode Badge + Theme Toggle + Single Primary Action + mobile menu disclosure */}
         <div className="flex items-center gap-2 shrink-0">
+          <span
+            className={`hidden sm:inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium whitespace-nowrap ${
+              mode === 'metamask'
+                ? 'border border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
+                : 'border border-amber-500/35 bg-amber-500/10 text-amber-300'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                mode === 'metamask' ? 'bg-emerald-400' : 'bg-amber-400'
+              }`}
+            />
+            {mode === 'metamask' ? 'Sepolia Live' : 'Local Demo'}
+          </span>
+
           <button
             type="button"
             onClick={onToggleTheme}

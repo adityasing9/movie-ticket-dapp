@@ -8,7 +8,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import contractAbi from '../abi.json';
-import contractSource from '../MovieTicketBooking.sol?raw';
+import contractSource from '../../../contracts/MovieTicketBooking.sol?raw';
 import {
   DEPLOYED_CONTRACT_ADDRESS,
   LOCALHOST_CHAIN_ID,

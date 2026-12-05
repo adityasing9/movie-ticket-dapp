@@ -218,4 +218,42 @@ describe("MovieTicketBooking", async function () {
       "Show does not exist",
     );
   });
+
+  it("should report initial seat availability and revert on invalid seat or show", async function () {
+    const { booking } = await networkHelpers.loadFixture(deployFixture);
+
+    await viem.assertions.revertWith(
+      booking.read.getSeatStatus([0n, 0n]),
+      "Show does not exist",
+    );
+
+    await booking.write.createShow(["Arrival", ticketPrice, 3n], {
+      account: organizer.account,
+    });
+
+    for (let seat = 0n; seat < 3n; seat++) {
+      const [isBooked, owner] = await booking.read.getSeatStatus([0n, seat]);
+      assert.equal(isBooked, false);
+      assert.equal(owner, "0x0000000000000000000000000000000000000000");
+    }
+
+    await viem.assertions.revertWith(
+      booking.read.getSeatStatus([0n, 3n]),
+      "Invalid seat",
+    );
+    await viem.assertions.revertWith(
+      booking.write.bookSeat([0n, 3n], {
+        account: buyer1.account,
+        value: ticketPrice,
+      }),
+      "Invalid seat",
+    );
+    await viem.assertions.revertWith(
+      booking.write.bookSeat([99n, 0n], {
+        account: buyer1.account,
+        value: ticketPrice,
+      }),
+      "Show does not exist",
+    );
+  });
 });

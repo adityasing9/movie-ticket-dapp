@@ -33,6 +33,7 @@ interface ShowDiscoveryViewProps {
   pendingAction: string | null;
   isWrongNetwork: boolean;
   onSwitchNetwork: () => void;
+  mode?: 'sandbox' | 'metamask';
 }
 
 export function ShowDiscoveryView({
@@ -50,6 +51,7 @@ export function ShowDiscoveryView({
   pendingAction,
   isWrongNetwork,
   onSwitchNetwork,
+  mode = 'sandbox',
 }: ShowDiscoveryViewProps) {
   const activeShow =
     shows.find((s) => s.id === activeShowId) ?? shows[0] ?? null;
@@ -273,7 +275,9 @@ export function ShowDiscoveryView({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs font-medium text-[#9A9DA8]">
-            On-chain box office · Localhost 31337
+            {mode === 'metamask'
+              ? 'On-chain box office · Ethereum Sepolia (11155111)'
+              : 'Local simulation mode · Deterministic EVM (31337)'}
           </p>
           <h1 className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#F4F1EA]">
             Now Showing

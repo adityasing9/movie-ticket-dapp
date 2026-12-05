@@ -19,27 +19,26 @@ import {
   serializeChainState,
   validateCreateShowInput,
   withdrawFundsTx,
-} from './contractEngine';
-import { SANDBOX_ACCOUNTS, ZERO_ADDRESS } from './constants';
+} from './contractEngine.ts';
+import { SANDBOX_ACCOUNTS, ZERO_ADDRESS } from './constants.ts';
 
 const organizer = SANDBOX_ACCOUNTS[0].address;
 const buyerA = SANDBOX_ACCOUNTS[1].address;
 const buyerB = SANDBOX_ACCOUNTS[2].address;
 
-test('compiled ABI JSON exists in both src and frontend/src with all contract methods and events', () => {
-  const rootAbiPath = path.resolve(process.cwd(), 'src/abi.json');
+test('compiled ABI JSON matches Hardhat artifact with all contract methods and events', () => {
   const frontendAbiPath = path.resolve(process.cwd(), 'frontend/src/abi.json');
   const artifactPath = path.resolve(
     process.cwd(),
     'artifacts/contracts/MovieTicketBooking.sol/MovieTicketBooking.json'
   );
 
-  assert.equal(fs.existsSync(rootAbiPath), true);
   assert.equal(fs.existsSync(frontendAbiPath), true);
   assert.equal(fs.existsSync(artifactPath), true);
 
-  const abiRaw = fs.readFileSync(rootAbiPath, 'utf8');
-  assert.equal(abiRaw, fs.readFileSync(frontendAbiPath, 'utf8'));
+  const abiRaw = fs.readFileSync(frontendAbiPath, 'utf8');
+  const artifactJson = JSON.parse(fs.readFileSync(artifactPath, 'utf8'));
+  assert.deepEqual(JSON.parse(abiRaw), artifactJson.abi);
 
   const iface = new Interface(JSON.parse(abiRaw));
   for (const fn of [
@@ -47,10 +46,11 @@ test('compiled ABI JSON exists in both src and frontend/src with all contract me
     'bookSeat',
     'cancelTicket',
     'withdrawFunds',
+    'removeShow',
+    'showExists',
     'getShowDetails',
     'getSeatStatus',
-    'getShowSeats',
-    'showCount',
+    'nextShowId',
   ]) {
     assert.ok(iface.getFunction(fn), `Missing ABI function: ${fn}`);
   }
@@ -59,6 +59,7 @@ test('compiled ABI JSON exists in both src and frontend/src with all contract me
     'TicketBooked',
     'TicketCancelled',
     'FundsWithdrawn',
+    'ShowRemoved',
   ]) {
     assert.ok(iface.getEvent(evt), `Missing ABI event: ${evt}`);
   }

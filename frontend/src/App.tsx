@@ -71,6 +71,7 @@ interface BannerMessage {
   kind: 'success' | 'error';
   text: string;
   detail?: string;
+  txHash?: string;
 }
 
 function loadInitialChainState(): LocalChainState {
@@ -400,6 +401,7 @@ export default function App() {
           kind: 'success',
           text: `Created Show #${createdId}: "${movieName}" (${totalSeats} seats at ${formatEth(ticketPriceWei)} ETH).`,
           detail: `Tx ${shortenAddress(txHash, 6)}`,
+          txHash,
         });
       } else {
         await delay(140);
@@ -455,6 +457,7 @@ export default function App() {
           kind: 'success',
           text: `Seat ${label} (#${seatNumber}) booked for "${show.movieName}". ${formatEth(show.ticketPrice)} ETH held in escrow.`,
           detail: `Tx ${shortenAddress(txHash, 6)}`,
+          txHash,
         });
       } else {
         await delay(140);
@@ -501,6 +504,7 @@ export default function App() {
           kind: 'success',
           text: `Cancelled Seat ${label} (#${seatNumber}) for "${show.movieName}". Refunded ${formatEth(show.ticketPrice)} ETH.`,
           detail: `Tx ${shortenAddress(txHash, 6)}`,
+          txHash,
         });
       } else {
         await delay(140);
@@ -543,6 +547,7 @@ export default function App() {
           kind: 'success',
           text: `Withdrew ${formatEth(show.fundsCollected)} ETH from Show #${showId} ("${show.movieName}") to organizer wallet.`,
           detail: `Tx ${shortenAddress(txHash, 6)}`,
+          txHash,
         });
       } else {
         await delay(140);
@@ -579,6 +584,7 @@ export default function App() {
           kind: 'success',
           text: `Removed Show #${showId} ("${show.movieName}").`,
           detail: `Tx ${shortenAddress(txHash, 6)}`,
+          txHash,
         });
       } else {
         await delay(140);
@@ -648,6 +654,7 @@ export default function App() {
         isWrongNetwork={isWrongNetwork}
         theme={theme}
         onToggleTheme={handleToggleTheme}
+        mode={mode}
       />
 
       {/* Wrong-network guard alert */}
@@ -725,6 +732,16 @@ export default function App() {
                     {banner.detail}
                   </p>
                 )}
+                {banner.txHash && (
+                  <a
+                    href={`https://sepolia.etherscan.io/tx/${banner.txHash}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block font-mono text-xs underline text-emerald-300 hover:text-emerald-200"
+                  >
+                    View on Sepolia Etherscan ↗
+                  </a>
+                )}
               </div>
             </div>
             <button
@@ -759,6 +776,7 @@ export default function App() {
             pendingAction={pendingAction}
             isWrongNetwork={isWrongNetwork}
             onSwitchNetwork={handleSwitchToLocalhost}
+            mode={mode}
           />
         )}
 
@@ -822,9 +840,16 @@ export default function App() {
         <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#696D78] sm:px-6 lg:px-8">
           <span>Marquee · MovieTicketBooking.sol</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono tabular-nums">
-            <span>Contract {shortenAddress(DEPLOYED_CONTRACT_ADDRESS, 6)}</span>
+            <a
+              href={`https://sepolia.etherscan.io/address/${DEPLOYED_CONTRACT_ADDRESS}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#E2A43B] underline"
+            >
+              Sepolia Contract {shortenAddress(DEPLOYED_CONTRACT_ADDRESS, 6)} ↗
+            </a>
             <span aria-hidden="true">·</span>
-            <span>Chain 31337</span>
+            <span>Chain {expectedChainId}</span>
           </div>
         </div>
       </footer>

@@ -3,7 +3,7 @@ import {
   SANDBOX_ACCOUNTS,
   ZERO_ADDRESS,
   type ShowVisualMeta,
-} from './constants';
+} from './constants.ts';
 
 export interface OnChainShow {
   id: number;

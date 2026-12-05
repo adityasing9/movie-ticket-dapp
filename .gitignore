@@ -36,3 +36,9 @@
 /frontend/.vercel
 /.vercel
 /ignition/deployments/chain-31337
+
+# AI assistant local configs
+/.agents
+/.claude
+AGENTS.md
+CLAUDE.md

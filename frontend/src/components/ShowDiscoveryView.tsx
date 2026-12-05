@@ -1,4 +1,6 @@
-import { ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronDown, ChevronLeft, ChevronRight, Ticket } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   addressesEqual,
   formatEth,
@@ -45,6 +47,21 @@ export function ShowDiscoveryView({
   const activeShow =
     shows.find((s) => s.id === activeShowId) ?? shows[0] ?? null;
 
+  const [slideIndex, setSlideIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const seatMapRef = useRef<HTMLDivElement | null>(null);
+
+  const safeSlideIndex = shows.length > 0 ? slideIndex % shows.length : 0;
+  const slideShow = shows[safeSlideIndex] ?? activeShow;
+
+  useEffect(() => {
+    if (shows.length <= 1 || isPaused) return;
+    const timer = window.setInterval(() => {
+      setSlideIndex((prev) => (prev + 1) % shows.length);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [shows.length, isPaused]);
+
   if (!activeShow) {
     return (
       <div className="mx-auto max-w-[1280px] px-4 py-16 sm:px-6 lg:px-8">
@@ -81,8 +98,154 @@ export function ShowDiscoveryView({
     : 0;
   const isOrganizer = addressesEqual(connectedAddress, activeShow.organizer);
 
+  const slideMeta = slideShow
+    ? resolveMovieMeta(slideShow.movieName, slideShow.meta)
+    : null;
+  const slideOpenSeats = slideShow
+    ? slideShow.totalSeats - slideShow.seatsBooked
+    : 0;
+
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 space-y-6">
+      {/* Big Screen Sliding Show (Hero Carousel) */}
+      {slideShow && slideMeta && (
+        <section
+          aria-label="Featured big screen slideshow"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          className="hero-cinema-slide relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D0F14] shadow-2xl shadow-black/40"
+        >
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={slideShow.id}
+              initial={{ opacity: 0, x: 24 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -24 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+              className="relative min-h-[300px] sm:min-h-[360px] flex items-center"
+            >
+              {/* Ambient Cinema Backdrop */}
+              {slideMeta.posterUrl && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 overflow-hidden"
+                >
+                  <img
+                    src={slideMeta.posterUrl}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="h-full w-full scale-105 object-cover opacity-40 blur-md saturate-125"
+                  />
+                  <div className="hero-cinema-gradient absolute inset-0 bg-gradient-to-r from-[#090A0D]/95 via-[#090A0D]/80 to-[#090A0D]/40" />
+                </div>
+              )}
+
+              <div className="relative z-10 grid w-full grid-cols-1 items-center gap-6 px-6 py-8 sm:px-12 sm:py-10 md:grid-cols-12">
+                <div className="md:col-span-8 space-y-4">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E2A43B] px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#090A0D]">
+                      Big Screen · Show #{slideShow.id}
+                    </span>
+                    <span className="rounded-full border border-white/15 bg-black/35 px-2.5 py-1 font-mono text-[11px] text-zinc-200">
+                      {slideMeta.format}
+                    </span>
+                    <span className="text-zinc-300">
+                      {slideMeta.genre} · {slideMeta.runtime} · {slideMeta.showtime}
+                    </span>
+                  </div>
+
+                  <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
+                    {slideShow.movieName}
+                  </h2>
+
+                  <p className="max-w-xl text-sm sm:text-base leading-relaxed text-zinc-200 line-clamp-2">
+                    {slideMeta.synopsis}
+                  </p>
+
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onSelectShow(slideShow.id);
+                        onSelectSeat(null);
+                        seatMapRef.current?.scrollIntoView({
+                          behavior: 'smooth',
+                          block: 'start',
+                        });
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#E2A43B] px-5 py-2.5 text-sm font-semibold text-[#090A0D] hover:bg-[#EDB75C] transition-colors"
+                    >
+                      <Ticket className="h-4 w-4" />
+                      Book Seats · {formatEth(slideShow.ticketPrice)} ETH
+                    </button>
+
+                    <span className="font-mono text-xs tabular-nums text-zinc-200">
+                      {slideOpenSeats} / {slideShow.totalSeats} seats open
+                    </span>
+                  </div>
+                </div>
+
+                <div className="hidden md:flex md:col-span-4 justify-end">
+                  <PosterArtwork
+                    title={slideShow.movieName}
+                    showId={slideShow.id}
+                    posterUrl={slideMeta.posterUrl}
+                    subtitle={slideMeta.showtime}
+                    className="w-44 aspect-[3/4] rounded-xl shadow-2xl shadow-black/70 ring-1 ring-white/15"
+                  />
+                </div>
+              </div>
+            </motion.div>
+          </AnimatePresence>
+
+          {shows.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Previous featured show"
+                onClick={() =>
+                  setSlideIndex(
+                    (prev) => (prev - 1 + shows.length) % shows.length
+                  )
+                }
+                className="absolute left-3 top-1/2 z-20 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white hover:bg-black/75 transition-colors"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next featured show"
+                onClick={() =>
+                  setSlideIndex((prev) => (prev + 1) % shows.length)
+                }
+                className="absolute right-3 top-1/2 z-20 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-black/50 text-white hover:bg-black/75 transition-colors"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              <div className="absolute bottom-3.5 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+                {shows.map((s, idx) => {
+                  const isCurrentSlide = idx === safeSlideIndex;
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-label={`Go to slide ${idx + 1}: ${s.movieName}`}
+                      onClick={() => setSlideIndex(idx)}
+                      className={`h-2 rounded-full transition-all duration-200 ${
+                        isCurrentSlide
+                          ? 'w-7 bg-[#E2A43B]'
+                          : 'w-2 bg-white/40 hover:bg-white/70'
+                      }`}
+                    />
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
       {/* Customer Box-Office Toolbar: Program Heading + Show ID Selector */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -339,7 +502,8 @@ export function ShowDiscoveryView({
       </section>
 
       {/* Primary Interactive Focus: Auditorium Seat Map */}
-      <SeatMapSection
+      <div ref={seatMapRef}>
+        <SeatMapSection
         show={activeShow}
         connectedAddress={connectedAddress}
         selectedSeat={selectedSeat}
@@ -352,6 +516,7 @@ export function ShowDiscoveryView({
         isWrongNetwork={isWrongNetwork}
         onSwitchNetwork={onSwitchNetwork}
       />
+      </div>
     </div>
   );
 }

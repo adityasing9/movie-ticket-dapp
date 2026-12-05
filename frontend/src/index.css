@@ -212,6 +212,24 @@ html.light .bg-\[\#E0A13A\] {
   color: #090a0d !important;
 }
 
+/* Keep Big Screen Cinema Slideshow dark & vivid in both themes */
+html.light .hero-cinema-slide {
+  background-color: #0d0f14 !important;
+  border-color: rgba(20, 22, 27, 0.2) !important;
+}
+
+html.light .hero-cinema-slide .text-white {
+  color: #ffffff !important;
+}
+
+html.light .hero-cinema-slide .text-zinc-200 {
+  color: #e4e4e7 !important;
+}
+
+html.light .hero-cinema-slide .text-zinc-300 {
+  color: #d4d4d8 !important;
+}
+
 /* Subtle horizontal scrollbar hiding for mobile snap carousels */
 .no-scrollbar {
   scrollbar-width: none;

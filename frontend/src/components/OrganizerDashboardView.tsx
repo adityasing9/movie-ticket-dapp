@@ -2,11 +2,13 @@ import { useState } from 'react';
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  BadgeCheck,
   Loader2,
   Plus,
   Search,
   Trash2,
 } from 'lucide-react';
+import { isVerifiedOrganizer } from '../blockchain/constants';
 import {
   addressesEqual,
   formatEth,
@@ -374,9 +376,19 @@ export function OrganizerDashboardView({
                             <span>{show.movieName}</span>
                             <ArrowUpRight className="h-3.5 w-3.5 text-[#696E7A] group-hover:text-[#E2A43B]" />
                           </button>
-                          <p className="mt-0.5 font-mono text-[11px] tabular-nums text-[#696E7A]">
-                            {shortenAddress(show.organizer)}
-                            {isMine ? ' (You)' : ''}
+                          <p className="mt-0.5 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-[#696E7A]">
+                            <span>
+                              {shortenAddress(show.organizer)}
+                              {isMine ? ' (You)' : ''}
+                            </span>
+                            {isVerifiedOrganizer(show.organizer) && (
+                              <span
+                                title="Verified Organizer"
+                                className="inline-flex items-center gap-0.5 text-emerald-400"
+                              >
+                                <BadgeCheck className="h-3.5 w-3.5" />
+                              </span>
+                            )}
                           </p>
                         </td>
                         <td className="px-5 py-4 text-right font-mono text-xs tabular-nums text-[#D8D6D0]">

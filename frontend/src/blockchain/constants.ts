@@ -10,6 +10,16 @@ export const LOCALHOST_CHAIN_ID_HEX = '0x7a69';
 export const LOCALHOST_RPC_URL = 'http://127.0.0.1:8545';
 export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000';
 
+export const VERIFIED_ORGANIZERS: Record<string, string> = {
+  '0x233f11fbcc073cfe4469b2d2cf18b8c4133eb545': 'Official Sepolia Organizer',
+  '0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266': 'Primary Sandbox Organizer',
+};
+
+export function isVerifiedOrganizer(address: string | null | undefined): boolean {
+  if (!address) return false;
+  return Boolean(VERIFIED_ORGANIZERS[address.toLowerCase()]);
+}
+
 export interface SandboxAccount {
   index: number;
   label: string;

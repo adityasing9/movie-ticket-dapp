@@ -1,5 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Ticket } from 'lucide-react';
+import {
+  AlertTriangle,
+  BadgeCheck,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Ticket,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   addressesEqual,
@@ -7,7 +14,7 @@ import {
   shortenAddress,
   type OnChainShow,
 } from '../blockchain/contractEngine';
-import { resolveMovieMeta } from '../blockchain/constants';
+import { isVerifiedOrganizer, resolveMovieMeta } from '../blockchain/constants';
 import { PosterArtwork } from './PosterArtwork';
 import { SeatMapSection } from './SeatMapSection';
 
@@ -104,6 +111,10 @@ export function ShowDiscoveryView({
   const slideOpenSeats = slideShow
     ? slideShow.totalSeats - slideShow.seatsBooked
     : 0;
+  const slideOrganizerVerified = slideShow
+    ? isVerifiedOrganizer(slideShow.organizer)
+    : false;
+  const activeOrganizerVerified = isVerifiedOrganizer(activeShow.organizer);
 
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8 space-y-6">
@@ -182,6 +193,18 @@ export function ShowDiscoveryView({
                     <span className="font-mono text-xs tabular-nums text-zinc-200">
                       {slideOpenSeats} / {slideShow.totalSeats} seats open
                     </span>
+
+                    {slideOrganizerVerified ? (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+                        <BadgeCheck className="h-3.5 w-3.5" />
+                        Verified Organizer
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/40 bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-200">
+                        <AlertTriangle className="h-3.5 w-3.5" />
+                        Unverified Organizer
+                      </span>
+                    )}
                   </div>
                 </div>
 
@@ -445,16 +468,31 @@ export function ShowDiscoveryView({
                   {activeMeta.synopsis}
                 </p>
 
-                <p className="mt-3 text-xs text-[#808491]">
-                  Directed by{' '}
-                  <span className="text-[#E3E1DC]">{activeMeta.director}</span>
-                  <span aria-hidden="true"> · </span>
-                  Organizer{' '}
-                  <span className="font-mono tabular-nums text-[#E3E1DC]">
-                    {shortenAddress(activeShow.organizer)}
+                <p className="mt-3 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-[#808491]">
+                  <span>
+                    Directed by{' '}
+                    <span className="text-[#E3E1DC]">{activeMeta.director}</span>
                   </span>
-                  {isOrganizer && (
-                    <span className="ml-1.5 text-[#E2A43B]"> (You)</span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    Organizer{' '}
+                    <span className="font-mono tabular-nums text-[#E3E1DC]">
+                      {shortenAddress(activeShow.organizer)}
+                    </span>
+                    {isOrganizer && (
+                      <span className="ml-1 text-[#E2A43B]">(You)</span>
+                    )}
+                  </span>
+                  {activeOrganizerVerified ? (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">
+                      <BadgeCheck className="h-3 w-3" />
+                      Verified Organizer
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-400">
+                      <AlertTriangle className="h-3 w-3" />
+                      Unverified Organizer
+                    </span>
                   )}
                 </p>
               </div>
